@@ -3,6 +3,8 @@
 set -eo pipefail
 trap 'echo "Install FAILED at line $LINENO: $BASH_COMMAND" >&2' ERR
 
+source ./lib.sh
+
 echo "Starting Recogito Studio Install"
 
 # Use the operator's untracked config.local.json when present, otherwise the default config.json
@@ -31,8 +33,7 @@ cd ./recogito-client
 echo "Building Client docker container"
 
 rm -f .env
-# Filter out any values not read by the client. The access token is only for deploying tasks, so keep it out of the image.
-grep -E '^[[:space:]]*(export[[:space:]]+)?(PUBLIC_[A-Z0-9_]*|SUPABASE_SERVERCLIENT_URL|SUPABASE_SERVICE_KEY|SITE_URL|ROOM_SECRET|IIIF_[A-Z0-9_]*|MAIL_[A-Z0-9_]*|INVITE_CRYPTO_KEY|TRIGGER_[A-Z0-9_]*|MULTI_TENANT|INSTALLED_PLUGINS)=' ../docker/.env | grep -v 'TRIGGER_ACCESS_TOKEN=' > .env
+write_client_env ../docker/.env .env
 
 # Load the full env into the shell
 set -a && source ../docker/.env && set +a
@@ -86,6 +87,7 @@ node ./create-default-groups.js -f ./config.json
 cd ..
 
 # Deploy the import/export tasks to Trigger.dev. A failure doesn't stop the install.
+record_client_version ./recogito-client
 TRIGGER_DEPLOY_FAILED=""
 if ! bash ./deploy-trigger-tasks.sh ./recogito-client; then
     TRIGGER_DEPLOY_FAILED=true

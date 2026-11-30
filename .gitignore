@@ -8,3 +8,4 @@ recogito-server
 .env
 install-self-hosted-docker-pelagios.sh
 backups
+.client-version

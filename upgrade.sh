@@ -12,6 +12,8 @@ if [ ! -f "./docker/.env" ]; then
     exit 1
 fi
 
+source ./lib.sh
+
 # Use the operator's untracked config.local.json when present, otherwise the default config.json
 CONFIG_FILE=./docker/config/config.json
 if [ -f ./docker/config/config.local.json ]; then
@@ -47,8 +49,7 @@ cd ./recogito-client
 
 echo "Building new client docker image..."
 rm -f .env
-# Filter out any values not read by the client. The access token is only for deploying tasks, so keep it out of the image.
-grep -E '^[[:space:]]*(export[[:space:]]+)?(PUBLIC_[A-Z0-9_]*|SUPABASE_SERVERCLIENT_URL|SUPABASE_SERVICE_KEY|SITE_URL|ROOM_SECRET|IIIF_[A-Z0-9_]*|MAIL_[A-Z0-9_]*|INVITE_CRYPTO_KEY|TRIGGER_[A-Z0-9_]*|MULTI_TENANT|INSTALLED_PLUGINS)=' ../docker/.env | grep -v 'TRIGGER_ACCESS_TOKEN=' > .env
+write_client_env ../docker/.env .env
 
 # Load the full env into the shell
 set -a && source ../docker/.env && set +a
@@ -187,6 +188,7 @@ docker compose -f ./docker-compose.yml -f ./docker-compose.client.yml up -d --wa
 cd ..
 
 # Redeploy the import/export tasks so they match the new client. A failure doesn't undo the upgrade.
+record_client_version ./recogito-client
 TRIGGER_DEPLOY_FAILED=""
 if ! bash ./deploy-trigger-tasks.sh ./recogito-client; then
     TRIGGER_DEPLOY_FAILED=true
