@@ -88,7 +88,7 @@ services:
 
   auth:
     container_name: supabase-auth
-    image: supabase/gotrue:v2.198.0
+    image: supabase/gotrue:v2.199.0
     logging:
       driver: "json-file"
       options:
@@ -198,7 +198,7 @@ services:
   realtime:
     # This container name looks inconsistent but is correct because realtime constructs tenant id by parsing the subdomain
     container_name: realtime-dev.supabase-realtime
-    image: supabase/realtime:v2.177.3
+    image: supabase/realtime:v2.180.0
     logging:
       driver: "json-file"
       options:
@@ -277,7 +277,7 @@ services:
 
   storage:
     container_name: supabase-storage
-    image: supabase/storage-api:v1.98.9
+    image: supabase/storage-api:v1.101.1
     depends_on:
       rest:
         condition: service_started
@@ -374,7 +374,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.79.5
+    image: supabase/edge-runtime:v1.80.0
     restart: unless-stopped
     logging:
       driver: "json-file"
