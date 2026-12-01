@@ -8,7 +8,7 @@ server {
             add_header "Access-Control-Allow-Origin"  https://client.example.com;
             add_header "Access-Control-Allow-Methods" "GET, POST, OPTIONS, HEAD, PATCH, PUT, DELETE";
             add_header "Access-Control-Allow-Credentials" true;
-            add_header "Access-Control-Allow-Headers" "Authorization, Origin, X-Client-Info, X-Requested-With, Content-Type, Content-Profile, Accept, Apikey, Accept-Profile, Prefer, X-Supabase-Api-Version";
+            add_header Access-Control-Allow-Headers "Authorization, Origin, X-Client-Info, X-Requested-With, Content-Type, Content-Profile, Accept, Apikey, Accept-Profile, Prefer, X-Supabase-Api-Version, X-Upsert, Tus-Resumable, Upload-Length, Upload-Metadata, Upload-Offset, Upload-Defer-Length, Upload-Concat, Cache-Control";
             return 200;
         }
 
