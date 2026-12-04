@@ -47,7 +47,9 @@ cd ./recogito-client
 
 echo "Building new client docker image..."
 rm -f .env
-# Filter out any values not read by the client
+# Filter out any values not read by the client.
+# Keep TRIGGER_*: the NER plugin reads TRIGGER_NER_SECRET_KEY and
+# TRIGGER_SERVER_URL from this build-time .env.
 grep -E '^[[:space:]]*(export[[:space:]]+)?(PUBLIC_[A-Z0-9_]*|SUPABASE_SERVERCLIENT_URL|SUPABASE_SERVICE_KEY|SITE_URL|ROOM_SECRET|IIIF_[A-Z0-9_]*|MAIL_[A-Z0-9_]*|INVITE_CRYPTO_KEY|TRIGGER_[A-Z0-9_]*|MULTI_TENANT|INSTALLED_PLUGINS)=' ../docker/.env > .env
 
 # Load the full env into the shell
