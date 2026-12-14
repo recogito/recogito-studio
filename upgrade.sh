@@ -173,7 +173,7 @@ echo "Applying database migrations..."
 # Push any database schema changes to Postgres
 PGSSLMODE=disable npx supabase db push --yes --db-url postgresql://postgres:$POSTGRES_PASSWORD@localhost:$POSTGRES_PORT/postgres --include-all
 
-echo "Deploying the process-job function (project import/export)..."
+echo "Deploying project import/export function..."
 rm -rf ../docker/volumes/functions/process-job
 cp -R ./supabase/functions/process-job ../docker/volumes/functions/process-job
 (cd ../docker && docker compose -f ./docker-compose.yml restart functions)

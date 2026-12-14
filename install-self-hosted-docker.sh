@@ -82,7 +82,7 @@ npm install
 PGSSLMODE=disable npx supabase db push --yes --db-url postgresql://postgres:$POSTGRES_PASSWORD@localhost:$POSTGRES_PORT/postgres --include-all
 
 # Deploy the job worker Edge Function (project import/export)
-echo "Deploying the process-job function"
+echo "Deploying project import/export function"
 rm -rf ../docker/volumes/functions/process-job
 cp -R ./supabase/functions/process-job ../docker/volumes/functions/process-job
 (cd ../docker && docker compose -f ./docker-compose.yml -f ./docker-compose.client.yml restart functions)
