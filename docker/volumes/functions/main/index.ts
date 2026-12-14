@@ -32,10 +32,18 @@ async function verifyJWT(jwt: string): Promise<boolean> {
 
 const NO_VERIFY_JWT = new Set(['process-job'])
 
-// Unlike supabase.com, we can modify the edge function limits here.
-// For now we'll use the defaults because they don't seem to be an issue.
+// Unlike supabase.com, we can modify the edge function limits here. Let's use
+// the defaults for memory and timeout but increase the CPU limits.
 const WORKER_LIMITS = new Map([
-  ['process-job', { memoryLimitMb: 512, workerTimeoutMs: 400 * 1000 }],
+  [
+    'process-job',
+    {
+      memoryLimitMb: 512,
+      workerTimeoutMs: 400 * 1000,
+      cpuTimeSoftLimitMs: 400 * 1000,
+      cpuTimeHardLimitMs: 400 * 1000,
+    },
+  ],
 ])
 
 const getServiceName = (req: Request) => new URL(req.url).pathname.split('/')[1]
@@ -74,7 +82,7 @@ serve(async (req: Request) => {
   const servicePath = `/home/deno/functions/${service_name}`
   console.error(`serving the request with ${servicePath}`)
 
-  const { memoryLimitMb, workerTimeoutMs } = WORKER_LIMITS.get(service_name) ?? {
+  const limits = WORKER_LIMITS.get(service_name) ?? {
     memoryLimitMb: 150,
     workerTimeoutMs: 1 * 60 * 1000,
   }
@@ -86,8 +94,7 @@ serve(async (req: Request) => {
   try {
     const worker = await EdgeRuntime.userWorkers.create({
       servicePath,
-      memoryLimitMb,
-      workerTimeoutMs,
+      ...limits,
       noModuleCache,
       importMapPath,
       envVars,
