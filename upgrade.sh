@@ -47,7 +47,9 @@ cd ./recogito-client
 
 echo "Building new client docker image..."
 rm -f .env
-# Filter out any values not read by the client
+# Filter out any values not read by the client.
+# Keep TRIGGER_*: the NER plugin reads TRIGGER_NER_SECRET_KEY and
+# TRIGGER_SERVER_URL from this build-time .env.
 grep -E '^[[:space:]]*(export[[:space:]]+)?(PUBLIC_[A-Z0-9_]*|SUPABASE_SERVERCLIENT_URL|SUPABASE_SERVICE_KEY|SITE_URL|ROOM_SECRET|IIIF_[A-Z0-9_]*|MAIL_[A-Z0-9_]*|INVITE_CRYPTO_KEY|TRIGGER_[A-Z0-9_]*|MULTI_TENANT|INSTALLED_PLUGINS)=' ../docker/.env > .env
 
 # Load the full env into the shell
@@ -171,8 +173,16 @@ echo "Applying database migrations..."
 # Push any database schema changes to Postgres
 PGSSLMODE=disable npx supabase db push --yes --db-url postgresql://postgres:$POSTGRES_PASSWORD@localhost:$POSTGRES_PORT/postgres --include-all
 
+echo "Deploying project import/export function..."
+rm -rf ../docker/volumes/functions/process-job
+cp -R ./supabase/functions/process-job ../docker/volumes/functions/process-job
+(cd ../docker && docker compose -f ./docker-compose.yml restart functions)
+
 echo "Syncing roles and policies..."
 sleep 5 # Give Postgres a moment to settle the new schema
+# Postgres calls the job worker at this URL; default to the internal gateway
+# for installs whose docker/.env predates JOB_WORKER_URL
+export JOB_WORKER_URL="${JOB_WORKER_URL:-http://api-gw:8000/functions/v1/process-job}"
 node ./create-default-groups.js -f ./config.json
 cd ..
 

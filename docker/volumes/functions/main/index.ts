@@ -30,8 +30,26 @@ async function verifyJWT(jwt: string): Promise<boolean> {
   return true
 }
 
+const NO_VERIFY_JWT = new Set(['process-job'])
+
+// Unlike supabase.com, we can modify the edge function limits here. Let's use
+// the defaults for memory and timeout but increase the CPU limits.
+const WORKER_LIMITS = new Map([
+  [
+    'process-job',
+    {
+      memoryLimitMb: 512,
+      workerTimeoutMs: 400 * 1000,
+      cpuTimeSoftLimitMs: 400 * 1000,
+      cpuTimeHardLimitMs: 400 * 1000,
+    },
+  ],
+])
+
+const getServiceName = (req: Request) => new URL(req.url).pathname.split('/')[1]
+
 serve(async (req: Request) => {
-  if (req.method !== 'OPTIONS' && VERIFY_JWT) {
+  if (req.method !== 'OPTIONS' && VERIFY_JWT && !NO_VERIFY_JWT.has(getServiceName(req))) {
     try {
       const token = getAuthToken(req)
       const isValidJWT = await verifyJWT(token)
@@ -51,10 +69,7 @@ serve(async (req: Request) => {
     }
   }
 
-  const url = new URL(req.url)
-  const { pathname } = url
-  const path_parts = pathname.split('/')
-  const service_name = path_parts[1]
+  const service_name = getServiceName(req)
 
   if (!service_name || service_name === '') {
     const error = { msg: 'missing function name in request' }
@@ -67,8 +82,10 @@ serve(async (req: Request) => {
   const servicePath = `/home/deno/functions/${service_name}`
   console.error(`serving the request with ${servicePath}`)
 
-  const memoryLimitMb = 150
-  const workerTimeoutMs = 1 * 60 * 1000
+  const limits = WORKER_LIMITS.get(service_name) ?? {
+    memoryLimitMb: 150,
+    workerTimeoutMs: 1 * 60 * 1000,
+  }
   const noModuleCache = false
   const importMapPath = null
   const envVarsObj = Deno.env.toObject()
@@ -77,8 +94,7 @@ serve(async (req: Request) => {
   try {
     const worker = await EdgeRuntime.userWorkers.create({
       servicePath,
-      memoryLimitMb,
-      workerTimeoutMs,
+      ...limits,
       noModuleCache,
       importMapPath,
       envVars,
