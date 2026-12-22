@@ -263,6 +263,9 @@ else
     fi
 fi
 
+# Not stored in the database, so it's safe to generate for existing installs too
+fill SECRET_KEY_BASE openssl rand -hex 64
+
 # --- Duplicated variables
 
 fill PUBLIC_SUPABASE_API_KEY get_val "$ENV_FILE" ANON_KEY
