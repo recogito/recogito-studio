@@ -12,7 +12,7 @@ updates:
         patterns:
           - "supabase/*"
           - "envoyproxy/envoy"
-          - "darthsim/imgproxy"
+          - "*imgproxy/imgproxy"
     ignore:
       - dependency-name: "recogito-studio-client"
       # Upstream Supabase is still on an older version of postgrest

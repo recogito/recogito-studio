@@ -273,7 +273,7 @@ services:
       - rustfs-data:/data
 
   rustfs-createbucket:
-    image: rustfs/rc:v0.1.38
+    image: rustfs/rc:v0.1.40
     depends_on:
       rustfs:
         condition: service_healthy
@@ -343,7 +343,7 @@ services:
 
   imgproxy:
     container_name: supabase-imgproxy
-    image: darthsim/imgproxy:v4.0.25
+    image: ghcr.io/imgproxy/imgproxy:v4.0.28
     healthcheck:
       test: ["CMD", "imgproxy", "health"]
       timeout: 5s
@@ -364,7 +364,7 @@ services:
 
   meta:
     container_name: supabase-meta
-    image: supabase/postgres-meta:v1.1.1
+    image: supabase/postgres-meta:v1.1.2
     restart: unless-stopped
     logging:
       driver: "json-file"
@@ -384,7 +384,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.82.0
+    image: supabase/edge-runtime:v1.83.0
     restart: unless-stopped
     logging:
       driver: "json-file"
