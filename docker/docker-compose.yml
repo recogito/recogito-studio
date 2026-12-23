@@ -11,6 +11,8 @@ services:
     container_name: supabase-studio
     image: supabase/studio:2026.12.21-sha-0ceff90
     restart: unless-stopped
+    # Reap processes left behind by timed-out health checks
+    init: true
     healthcheck:
       test:
         [
@@ -344,6 +346,7 @@ services:
   imgproxy:
     container_name: supabase-imgproxy
     image: ghcr.io/imgproxy/imgproxy:v4.0.28
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "imgproxy", "health"]
       timeout: 5s
@@ -366,6 +369,8 @@ services:
     container_name: supabase-meta
     image: supabase/postgres-meta:v1.1.2
     restart: unless-stopped
+    # Reap processes left behind by timed-out health checks
+    init: true
     logging:
       driver: "json-file"
       options:
