@@ -9,7 +9,7 @@ name: supabase
 services:
   studio:
     container_name: supabase-studio
-    image: supabase/studio:2026.11.23-sha-4a73166
+    image: supabase/studio:2026.12.28-sha-c1d2de3
     restart: unless-stopped
     healthcheck:
       test:
@@ -88,7 +88,7 @@ services:
 
   auth:
     container_name: supabase-auth
-    image: supabase/gotrue:v2.199.0
+    image: supabase/gotrue:v2.201.0
     logging:
       driver: "json-file"
       options:
@@ -198,7 +198,7 @@ services:
   realtime:
     # This container name looks inconsistent but is correct because realtime constructs tenant id by parsing the subdomain
     container_name: realtime-dev.supabase-realtime
-    image: supabase/realtime:v2.180.0
+    image: supabase/realtime:v2.196.3
     logging:
       driver: "json-file"
       options:
@@ -277,7 +277,7 @@ services:
 
   storage:
     container_name: supabase-storage
-    image: supabase/storage-api:v1.101.1
+    image: supabase/storage-api:v1.112.51
     depends_on:
       rest:
         condition: service_started
@@ -333,7 +333,7 @@ services:
 
   imgproxy:
     container_name: supabase-imgproxy
-    image: darthsim/imgproxy:v4.0.25
+    image: darthsim/imgproxy:v4.0.28
     healthcheck:
       test: ["CMD", "imgproxy", "health"]
       timeout: 5s
@@ -354,7 +354,7 @@ services:
 
   meta:
     container_name: supabase-meta
-    image: supabase/postgres-meta:v1.1.0
+    image: supabase/postgres-meta:v1.1.2
     restart: unless-stopped
     logging:
       driver: "json-file"
@@ -374,7 +374,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.80.0
+    image: supabase/edge-runtime:v1.85.0
     restart: unless-stopped
     logging:
       driver: "json-file"
